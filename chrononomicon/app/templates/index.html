@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select name="sort" class="form-select" onchange="this.form.submit()">
+      <option value="importance" {% if sort == "importance" %}selected{% endif %}>По важности</option>
+      <option value="urgency" {% if sort == "urgency" %}selected{% endif %}>По срочности</option>
+      <option value="title" {% if sort == "title" %}selected{% endif %}>По названию</option>
+    </select>
+  </div>
+</form>
+
+{% if rows %}
+<div class="list-group">
+  {% for row in rows %}
+  {% set u = row.urgency %}
+  <div class="list-group-item">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="mb-1"><a href="/tasks/{{ row.task.id }}" class="text-decoration-none">{{ row.task.title }}</a></h5>
+        <span class="badge text-bg-secondary">
+          {{ row.task.category.name if row.task.category else "Без категории" }}
+        </span>
+        <small class="text-muted ms-2">каждые {{ row.interval }}</small>
+      </div>
+      <form method="post" action="/tasks/{{ row.task.id }}/done">
+        <button class="btn btn-success">Выполнено</button>
+      </form>
+    </div>
+    <div class="progress mt-2" style="height: 22px;">
+      <div class="progress-bar {% if u >= 100 %}bg-danger{% elif u >= 70 %}bg-warning{% else %}bg-success{% endif %}"
+           style="width: {{ [u, 100]|min }}%">
+        {{ "%.0f"|format(u) }}%
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">Пока нет дел. Нажми «+ Новое дело».</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+
+<a href="/" class="btn btn-link px-0">&larr; К списку</a>
+
+<div class="card card-body mb-3">
+  <div class="d-flex justify-content-between align-items-start">
+    <div>
+      <h3>{{ task.title }}</h3>
+      <span class="badge text-bg-secondary">
+        {{ task.category.name if task.category else "Без категории" }}
+      </span>
+      <small class="text-muted ms-2">каждые {{ interval }}, множитель ×{{ task.multiplier }}</small>
+      {% if task.description %}<p class="mt-2 mb-0">{{ task.description }}</p>{% endif %}
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/tasks/{{ task.id }}/edit" class="btn btn-outline-primary">Изменить</a>
+      <form method="post" action="/tasks/{{ task.id }}/done">
+        <button class="btn btn-success">Выполнено</button>
+      </form>
+      <form method="post" action="/tasks/{{ task.id }}/delete"
+            onsubmit="return confirm('Удалить дело вместе с историей?')">
+        <button class="btn btn-outline-danger">Удалить</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="progress mt-3" style="height: 22px;">
+    <div class="progress-bar {% if urgency >= 100 %}bg-danger{% elif urgency >= 70 %}bg-warning{% else %}bg-success{% endif %}"
+         style="width: {{ [urgency, 100]|min }}%">{{ "%.0f"|format(urgency) }}%</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card card-body text-center">
+    <div class="text-muted">Выполнений</div><div class="fs-4">{{ stats.count }}</div>
+  </div></div>
+  <div class="col-md-3"><div class="card card-body text-center">
+    <div class="text-muted">Средний интервал</div>
+    <div class="fs-4">{{ stats.avg_text or "—" }}</div>
+    <small class="text-muted">план: {{ interval }}</small>
+  </div></div>
+  <div class="col-md-3"><div class="card card-body text-center">
+    <div class="text-muted">Отклонение от плана</div>
+    <div class="fs-4">
+      {% if stats.deviation is not none %}{{ "%+.0f"|format(stats.deviation) }}%{% else %}—{% endif %}
+    </div>
+    <small class="text-muted">+ реже плана, − чаще</small>
+  </div></div>
+  <div class="col-md-3"><div class="card card-body text-center">
+    <div class="text-muted">Стабильность</div>
+    <div class="fs-4">
+      {% if stats.stability is not none %}{{ "%.0f"|format(stats.stability) }}%{% else %}—{% endif %}
+    </div>
+    <small class="text-muted">{% if stats.stability is none %}нужно 4+ выполнения{% else %}100% = идеально ровно{% endif %}</small>
+  </div></div>
+</div>
+
+<h5>История выполнений</h5>
+{% if history %}
+<table class="table table-sm table-striped bg-white">
+  <thead><tr><th>#</th><th>Дата и время</th></tr></thead>
+  <tbody>
+    {% for c in history %}
+    <tr><td>{{ loop.revindex }}</td><td>{{ c.done_at.strftime("%d.%m.%Y %H:%M") }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-info">Это дело ещё ни разу не выполняли.</div>
+{% endif %}
+
+{% endblock %}

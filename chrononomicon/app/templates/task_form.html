@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">{{ heading }}</h3>
+
+<form method="post" action="{{ action }}" class="card card-body">
+  <div class="mb-3">
+    <label class="form-label">Название</label>
+    <input name="title" class="form-control" required maxlength="100" value="{{ form.title }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Описание</label>
+    <textarea name="description" class="form-control" rows="2" maxlength="500">{{ form.description }}</textarea>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Категория</label>
+    <input name="category" class="form-control" list="cats" maxlength="50"
+           placeholder="Выбери или впиши новую" value="{{ form.category }}">
+    <datalist id="cats">
+      {% for c in categories %}<option value="{{ c.name }}">{% endfor %}
+    </datalist>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label">Повторять каждые</label>
+      <input name="interval_value" type="number" step="any" min="0.01" class="form-control" required
+             value="{{ form.interval_value }}">
+    </div>
+    <div class="col">
+      <label class="form-label">Единица</label>
+      <select name="interval_unit" class="form-select">
+        {% for key, label in [("hours", "часов"), ("days", "дней"), ("weeks", "недель"), ("months", "месяцев")] %}
+        <option value="{{ key }}" {% if form.interval_unit == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Множитель важности</label>
+    <input name="multiplier" type="number" step="any" min="0.1" class="form-control" required
+           value="{{ form.multiplier }}">
+    <div class="form-text">1 = обычная важность, 2 = в два раза важнее, 0.5 = менее важное.</div>
+  </div>
+
+  <div>
+    <button class="btn btn-primary">{{ button }}</button>
+    <a href="/" class="btn btn-link">Отмена</a>
+  </div>
+</form>
+{% endblock %}
